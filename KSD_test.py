@@ -855,8 +855,11 @@ def _KSD_test_with_keys(
         U_star_c = (Hc_sub.sum() - jnp.trace(Hc_sub)) / (n * (n - 1))
 
         # Gradient correction
-        grad_h_star = tree_util.Partial(lambda x, y: grad_h_scalar(kernel, score, theta_star, x, y))
-        U_grad_star = _u_offdiag_vec(X_bootstrap, grad_h_star)  # (p,)
+        #grad_h_star = tree_util.Partial(lambda x, y: grad_h_scalar(kernel, score, theta_star, x, y))
+        #U_grad_star = _u_offdiag_vec(X_bootstrap, grad_h_star)  # (p,)
+        theta_bar = 0.5 * (theta_star + theta_hat) #TODO new midpoint change update
+        grad_h_bar = tree_util.Partial(lambda x, y: grad_h_scalar(kernel, score, theta_bar, x, y))
+        U_grad_star = _u_offdiag_vec(X_bootstrap, grad_h_bar)  # (p,)
         corr = jnp.dot(theta_star - theta_hat, U_grad_star - U_grad_orig)
 
         return U_star_c + corr
